@@ -17,6 +17,13 @@ def test_parse_header_with_dash():
     )
 
 
+def test_parse_header_without_space_before_job_keyword():
+    assert parse_header("程司鑫宇自拍馆前台日结300-500+包吃住") == (
+        "程司鑫宇",
+        "自拍馆前台日结300-500+包吃住",
+    )
+
+
 def test_parse_records_pairs_header_and_message():
     raw = """
     杨莹 自拍馆前台日结300-500+包吃住

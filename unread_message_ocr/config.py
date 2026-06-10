@@ -28,6 +28,7 @@ class AppConfig:
     document_format: DocumentFormat = DocumentFormat.TABLE
     time_mode: TimeMode = TimeMode.PER_ITEM
     word_path: str = ""
+    keep_region_border_visible: bool = False
     providers: dict[str, ProviderConfig] = field(default_factory=dict)
 
     def __post_init__(self) -> None:
@@ -55,6 +56,7 @@ class AppConfig:
             document_format=DocumentFormat(data.get("document_format", DocumentFormat.TABLE.value)),
             time_mode=TimeMode(data.get("time_mode", TimeMode.PER_ITEM.value)),
             word_path=str(data.get("word_path", "")),
+            keep_region_border_visible=bool(data.get("keep_region_border_visible", False)),
             providers=providers,
         )
 

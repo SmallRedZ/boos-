@@ -5,7 +5,7 @@ opencv-python>=4.9
 numpy>=1.26
 python-docx>=1.1
 requests>=2.31
-paddleocr>=2.7
-paddlepaddle>=2.6; platform_system == "Windows"
+paddleocr>=2.7,<3
+paddlepaddle>=2.6,<3; platform_system == "Windows"
 pyinstaller>=6.6
 pytest>=8.0

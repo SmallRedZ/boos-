@@ -9,6 +9,7 @@ import time
 import uuid
 from dataclasses import dataclass
 from datetime import datetime, timezone
+from importlib.metadata import PackageNotFoundError, version
 from typing import Protocol
 from urllib.parse import urlparse
 
@@ -38,6 +39,13 @@ class PaddleOcrProvider:
         if self._ocr is None:
             from paddleocr import PaddleOCR
 
+            major_version = paddleocr_major_version()
+            if major_version is not None and major_version >= 3:
+                raise RuntimeError(
+                    "当前安装的 PaddleOCR 3.x 与离线识别代码不兼容，"
+                    "请按 requirements.txt 安装 paddleocr<3 和 paddlepaddle<3，"
+                    "或切换到在线 OCR 模式。"
+                )
             self._ocr = PaddleOCR(use_angle_cls=True, lang="ch", show_log=False)
         return self._ocr
 
@@ -59,6 +67,17 @@ class PaddleOcrProvider:
             return OcrResult(text="\n".join(lines), confidence=confidence)
         except Exception as exc:
             return OcrResult(text="", error=f"离线 OCR 失败: {exc}")
+
+
+def paddleocr_major_version() -> int | None:
+    try:
+        raw_version = version("paddleocr")
+    except PackageNotFoundError:
+        return None
+    try:
+        return int(raw_version.split(".", 1)[0])
+    except ValueError:
+        return None
 
 
 class NotImplementedCloudProvider:

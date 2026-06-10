@@ -8,6 +8,7 @@ from .models import MessageRecord
 
 TIME_RE = re.compile(r"\b(?:[01]?\d|2[0-3]):[0-5]\d\b")
 UNREAD_RE = re.compile(r"^[0-9]+$")
+JOB_START_KEYWORDS = ("自拍馆", "前台", "客服", "店员", "销售", "助理", "文员", "运营")
 
 
 def clean_ocr_line(line: str) -> str:
@@ -66,6 +67,13 @@ def parse_header(header: str) -> tuple[str, str] | None:
     parts = header.split(" ", 1)
     if len(parts) == 2 and valid_name(parts[0]) and len(parts[1]) >= 2:
         return parts[0].strip(), parts[1].strip()
+    for keyword in JOB_START_KEYWORDS:
+        index = header.find(keyword)
+        if index > 0:
+            left = header[:index]
+            right = header[index:]
+            if valid_name(left) and len(right.strip()) >= 2:
+                return left.strip(), right.strip()
     match = re.match(r"^([\u4e00-\u9fffA-Za-z]{1,6})(.+)$", header)
     if match and len(match.group(2).strip()) >= 4:
         return match.group(1).strip(), match.group(2).strip()

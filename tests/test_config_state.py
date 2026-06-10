@@ -12,6 +12,7 @@ def test_config_round_trip(tmp_path: Path):
         region=CaptureRegion(1, 2, 300, 400),
         ocr_mode=OcrMode.QWEN,
         word_path="D:/out.docx",
+        keep_region_border_visible=True,
     )
     config.providers["qwen"].api_key = "secret"
 
@@ -21,6 +22,7 @@ def test_config_round_trip(tmp_path: Path):
     assert loaded.interval_seconds == 7
     assert loaded.region == CaptureRegion(1, 2, 300, 400)
     assert loaded.ocr_mode == OcrMode.QWEN
+    assert loaded.keep_region_border_visible is True
     assert loaded.providers["qwen"].api_key == "secret"
 
 
