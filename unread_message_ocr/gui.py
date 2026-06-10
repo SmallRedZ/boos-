@@ -437,11 +437,13 @@ class MainWindow(QMainWindow):
         if result.error:
             self.append_log(f"错误: {result.error}")
         if result.records:
-            self.append_log(f"写入 {result.written_count} 条，去重 {result.duplicate_count} 条")
+            self.append_log(
+                f"新增 {result.written_count} 条，更新 {result.updated_count} 条，跳过 {result.duplicate_count} 条"
+            )
             for record in result.records:
                 self.append_log(record.as_line())
         else:
-            self.append_log(f"未发现新增未读消息，去重 {result.duplicate_count} 条")
+            self.append_log(f"未发现新增或更新，跳过 {result.duplicate_count} 条")
 
     def on_tray_activated(self, reason) -> None:
         if reason == QSystemTrayIcon.Trigger:
@@ -478,9 +480,11 @@ class MainWindow(QMainWindow):
         self.log.append(text)
 
     def on_keep_border_toggled(self, checked: bool) -> None:
+        self.config.keep_region_border_visible = checked
+        save_config(self.config)
         if checked and self.config.region and self.config.region.is_valid():
             self.show_region_border(self.config.region)
-        elif not checked and not self.worker:
+        elif not checked:
             self.hide_region_border()
 
     def apply_style(self) -> None:

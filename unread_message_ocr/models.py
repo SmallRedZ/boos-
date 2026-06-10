@@ -64,6 +64,13 @@ class MessageRecord:
             for part in (self.name, self.job, self.message)
         )
 
+    @property
+    def identity_key(self) -> str:
+        return "|".join(
+            part.strip().lower()
+            for part in (self.name, self.job)
+        )
+
     def as_line(self) -> str:
         return f"{self.name}-{self.job}: {self.message}"
 
@@ -73,5 +80,6 @@ class RecognitionResult:
     records: list[MessageRecord]
     raw_text: str
     written_count: int = 0
+    updated_count: int = 0
     duplicate_count: int = 0
     error: str | None = None
